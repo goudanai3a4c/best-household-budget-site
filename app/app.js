@@ -16,6 +16,7 @@
 
   let state = BudgetData.loadState();
   let selectedMonth = monthKeyOf(new Date());
+  let editingGoalId = null;
 
   const viewRoot = document.getElementById('view');
 
@@ -332,10 +333,18 @@
               <input type="number" min="1" step="1" placeholder="Add $" aria-label="Amount to add">
               <button class="btn-primary small" type="submit">Add</button>
             </form>
+            ${editingGoalId === g.id ? `
+            <form class="goal-edit" data-goal-edit="${g.id}">
+              <input type="number" min="1" step="1" value="${g.target}" aria-label="New target amount">
+              <div class="goal-edit-actions">
+                <button class="btn-primary small" type="submit">Save</button>
+                <button class="btn-ghost" type="button" data-action="cancel-goal-edit">Cancel</button>
+              </div>
+            </form>` : `
             <div class="goal-actions">
               <button class="btn-ghost" data-action="edit-goal" data-id="${g.id}">Edit target</button>
               <button class="btn-ghost danger" data-action="delete-goal" data-id="${g.id}">Remove</button>
-            </div>
+            </div>`}
           </article>`;
         }).join('')}
       </section>
@@ -367,6 +376,24 @@
           render();
         }
       });
+    });
+
+    viewRoot.querySelectorAll('[data-goal-edit]').forEach((form) => {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const value = parseFloat(form.querySelector('input').value);
+        if (!Number.isFinite(value) || value <= 0) return;
+        const goal = state.goals.find((g) => g.id === form.dataset.goalEdit);
+        if (goal) {
+          goal.target = value;
+          editingGoalId = null;
+          save();
+          render();
+        }
+      });
+      const input = form.querySelector('input');
+      input.focus();
+      input.select();
     });
 
     document.getElementById('goal-form').addEventListener('submit', (event) => {
@@ -431,20 +458,17 @@
     }
     if (action === 'delete-goal') {
       state.goals = state.goals.filter((g) => g.id !== target.dataset.id);
+      if (editingGoalId === target.dataset.id) editingGoalId = null;
       save();
       render();
     }
     if (action === 'edit-goal') {
-      const goal = state.goals.find((g) => g.id === target.dataset.id);
-      if (!goal) return;
-      const answer = window.prompt(`New target for “${goal.name}”`, String(goal.target));
-      if (answer === null) return;
-      const value = parseFloat(answer);
-      if (Number.isFinite(value) && value > 0) {
-        goal.target = value;
-        save();
-        render();
-      }
+      editingGoalId = target.dataset.id;
+      render();
+    }
+    if (action === 'cancel-goal-edit') {
+      editingGoalId = null;
+      render();
     }
   });
 
