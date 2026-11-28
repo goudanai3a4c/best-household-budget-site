@@ -398,6 +398,13 @@ a:focus-visible {
 
 .tx-row:first-child { border-top: 0; }
 
+.tx-row.tx-flash { animation: tx-flash 1.6s ease-out; }
+
+@keyframes tx-flash {
+  0% { background: rgba(0, 113, 227, 0.13); }
+  100% { background: rgba(0, 113, 227, 0); }
+}
+
 .tx-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 
 .tx-main { display: flex; flex-direction: column; min-width: 0; }
@@ -454,7 +461,12 @@ a:focus-visible {
   display: block;
   height: 100%;
   border-radius: 999px;
-  transition: width 0.4s ease;
+  transition: width 0.6s ease;
+  animation: bar-grow 0.6s ease-out;
+}
+
+@keyframes bar-grow {
+  from { width: 0; }
 }
 
 .budget-bottom {
@@ -511,7 +523,15 @@ a:focus-visible {
 .ring { width: 120px; height: 120px; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 10; }
 .ring-track { stroke: var(--track); }
-.ring-fill { stroke: var(--blue); stroke-linecap: round; }
+.ring-fill {
+  stroke: var(--blue);
+  stroke-linecap: round;
+  animation: ring-grow 0.7s ease-out;
+}
+
+@keyframes ring-grow {
+  from { stroke-dashoffset: var(--circ); }
+}
 
 .ring-pct {
   position: absolute;

@@ -17,6 +17,7 @@
   let state = BudgetData.loadState();
   let selectedMonth = monthKeyOf(new Date());
   let editingGoalId = null;
+  let flashTxId = null; // id of a just-added transaction, flashed once on render
 
   const viewRoot = document.getElementById('view');
 
@@ -150,6 +151,8 @@
 
   const renderTransactions = () => {
     const list = txInMonth(selectedMonth).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    const flashId = flashTxId;
+    flashTxId = null;
     const { income, expenses } = monthTotals(selectedMonth);
     const today = new Date();
     const defaultDate = selectedMonth === monthKeyOf(today)
@@ -202,7 +205,7 @@
           ${list.map((t) => {
             const c = categoryById(t.category);
             return `
-            <li class="tx-row">
+            <li class="tx-row${t.id === flashId ? ' tx-flash' : ''}">
               <span class="tx-dot" style="background:${c.color}"></span>
               <span class="tx-main">
                 <span class="tx-note">${esc(t.note || c.label)}</span>
@@ -229,14 +232,16 @@
       const amount = parseFloat(document.getElementById('tx-amount').value);
       const date = document.getElementById('tx-date').value;
       if (!amount || amount <= 0 || !date) return;
-      state.transactions.push({
+      const tx = {
         id: `tx-${Date.now()}`,
         type: typeSelect.value,
         category: categorySelect.value,
         amount: Math.round(amount * 100) / 100,
         date,
         note: document.getElementById('tx-note').value.trim(),
-      });
+      };
+      state.transactions.push(tx);
+      flashTxId = tx.id;
       save();
       selectedMonth = date.slice(0, 7);
       render();
@@ -306,7 +311,9 @@
       <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
         <circle class="ring-track" cx="60" cy="60" r="${r}"></circle>
         <circle class="ring-fill" cx="60" cy="60" r="${r}"
-          stroke-dasharray="${filled.toFixed(1)} ${circumference.toFixed(1)}"></circle>
+          style="--circ:${circumference.toFixed(1)}"
+          stroke-dasharray="${circumference.toFixed(1)}"
+          stroke-dashoffset="${(circumference - filled).toFixed(1)}"></circle>
       </svg>
       <span class="ring-pct">${pct}%</span>`;
   };
